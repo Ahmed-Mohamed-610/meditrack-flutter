@@ -4,7 +4,7 @@ MediTrack is an academic Flutter project for organizing medicine schedules, appo
 
 ![Actual Flutter dashboard with fictional demo data](portfolio/MediTrack_Dashboard.png)
 
-[Open the public fictional web demo](https://ahmed-khater-datafolio.workspace-934913.chatgpt.site/demos/meditrack/) (no account or real health data).
+[Open the public fictional web demo](https://ahmed-mohamed-610.github.io/portfolio/demos/meditrack/) (no account or real health data).
 
 ## Run the safe demo
 
@@ -53,4 +53,4 @@ Live Firebase Authentication/Firestore/Storage and physical-device notification 
 
 ## Project history
 
-This repository is an improved edition of the original student coursework project. The portfolio revision included AI-assisted code review, debugging, interface refinement, documentation, and additional automated tests. The original submission is preserved separately. The published source includes no private account data or credentials.
+This repository is an improved edition of the original student coursework project. The portfolio revision included code review, debugging, interface refinement, documentation, and additional automated tests. The original submission is preserved separately. The published source includes no private account data or credentials.
