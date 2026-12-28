@@ -22,22 +22,26 @@ class DrugResult {
         ? Map<String, dynamic>.from(openFda)
         : const <String, dynamic>{};
 
-    String first(Object? value) {
-      final item = value is List ? (value.isEmpty ? null : value.first) : value;
-      if (item == null || item.toString().trim().isEmpty) {
-        return 'Not listed';
-      }
-      return item.toString().trim();
+    // A label section can contain several paragraphs. Keep their source order
+    // even when an earlier item in the response is blank or malformed.
+    String text(Object? value, {String separator = ', '}) {
+      final items = value is List ? value : [value];
+      final joined = items
+          .whereType<String>()
+          .map((item) => item.trim())
+          .where((item) => item.isNotEmpty)
+          .join(separator);
+      return joined.isEmpty ? 'Not listed' : joined;
     }
 
-    String field(String key) => first(metadata[key] ?? json[key]);
+    String field(String key) => text(metadata[key] ?? json[key]);
 
     return DrugResult(
       brandName: field('brand_name'),
       genericName: field('generic_name'),
       manufacturer: field('manufacturer_name'),
-      purpose: first(json['indications_and_usage']),
-      warnings: first(json['warnings']),
+      purpose: text(json['indications_and_usage'], separator: '\n\n'),
+      warnings: text(json['warnings'], separator: '\n\n'),
     );
   }
 }

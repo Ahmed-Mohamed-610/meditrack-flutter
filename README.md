@@ -51,7 +51,9 @@ flutter analyze --no-fatal-infos
 flutter test --reporter expanded
 ```
 
-Latest portfolio revision: 27 Flutter tests passed; analyzer exit 0, no errors or warnings (informational legacy Material import deprecations only); JavaScript web release built successfully. Tests cover repository CRUD, concurrent and repeated stream subscriptions, responsive mobile scrolling and resizing, appointment time/date ordering and past-history edits, confirmed fictional reset and simulated drug-label API outcomes. The compiled browser release was independently exercised on 1200 × 1000 desktop and 390 × 844 mobile viewports without failed HTTP requests, external requests or uncaught errors. See [VERIFICATION.md](VERIFICATION.md) for scope and results.
+The [current CI run history](https://github.com/Ahmed-Mohamed-610/meditrack-flutter/actions/workflows/quality.yml) covers the updated parser, including multi-paragraph warnings. Label excerpts are for software demonstration only and may be incomplete.
+
+Previous browser verification used a build with 27 passing Flutter tests. Analysis found no errors or warnings. The JavaScript web release built successfully. Tests cover repository CRUD, concurrent and repeated stream subscriptions, responsive mobile scrolling and resizing, appointment time/date ordering and past-history edits, confirmed fictional reset and simulated drug-label API outcomes. The compiled browser release was independently exercised on 1200 × 1000 desktop and 390 × 844 mobile viewports without failed HTTP requests, external requests or uncaught errors. See [VERIFICATION.md](VERIFICATION.md) for scope and results.
 
 Live Firebase Authentication/Firestore/Storage and physical-device notification delivery were not exercised in the isolated verification. The example rules are not a substitute for a security, privacy, accessibility, or clinical deployment review. Actual medical document storage is disabled in demo mode. No medical advice is provided.
 
