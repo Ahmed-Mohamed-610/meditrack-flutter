@@ -1,5 +1,20 @@
 # Verification — MediTrack portfolio edition
 
+## Quality revision — 28 December 2026
+
+Official Flutter 3.50.4 / Dart 3.14.4:
+
+- The baseline 20 tests passed unchanged before revisions. Added 7 tests for date/time parsing and ordering, upcoming/past search, reset propagation, full appointment/reset navigation, disabled file storage, and preserving a historical date on a 390px widget viewport.
+- `flutter analyze --no-fatal-infos` exited 0; no errors or warnings. Seventeen informational notices concern legacy Material imports maintained for the project's existing compatibility.
+- `flutter test --reporter expanded` — **27/27 passed**.
+- `flutter build web --release --dart-define=MEDI_DEMO=true --base-href /portfolio/demos/meditrack/ --no-wasm-dry-run --no-web-resources-cdn` — succeeded. A compact JavaScript release retains the existing 26-file portfolio structure and a relative base path.
+- Actual compiled browser verification in Chromium: desktop 1200 × 1000, mobile 390 × 844, dashboard, appointment Upcoming/Past filtering and confirmed demo reset. No uncaught browser errors, failed HTTP responses, or external network requests.
+- Actual screenshots are stored in `portfolio/`. All shown data is fictional and no personal health information or user credentials were accessed.
+
+No actual Firebase configuration, live drug-label calls, clinical recommendations, storage uploads or device notification tests were performed in this quality revision.
+
+## Original portfolio edition verification
+
 Observed 28 December 2026, using official Flutter 3.50.4 / Dart 3.14.4.
 
 - `flutter pub get` — succeeded.

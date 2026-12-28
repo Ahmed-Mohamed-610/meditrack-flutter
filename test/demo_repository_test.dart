@@ -87,4 +87,22 @@ void main() {
     expect(await medicines.first, hasLength(3));
     expect(await appointments.first, hasLength(2));
   });
+  test('reset replaces fictional edits and updates existing stream listeners',
+      () async {
+    final repository = DemoCareRepository(today: DateTime(2026, 12, 28));
+    addTearDown(repository.dispose);
+    final medicines = repository.watchMedicines();
+    final appointments = repository.watchAppointments();
+    await repository.deleteMedicine('sample-1');
+    await repository.deleteAppointment('demo-appointment');
+    final medicineEvents = medicines.take(2).toList();
+    final appointmentEvents = appointments.take(2).toList();
+    repository.resetFictionalSession(today: DateTime(2026, 12, 29));
+    expect((await medicineEvents).map((items) => items.length), [1, 2]);
+    final appt = await appointmentEvents;
+    expect(appt.map((items) => items.length), [0, 1]);
+    expect(appt.last.single.date, DateTime(2026, 12, 31));
+    expect((await medicines.first).map((m) => m.name),
+        ['Demo medicine A', 'Demo medicine B']);
+  });
 }

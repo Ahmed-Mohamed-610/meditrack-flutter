@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../services/care_repository.dart';
 import '../services/notification_service.dart';
 import '../widgets/retry_state.dart';
+import '../widgets/demo_notice.dart';
 
 class MedicinesScreen extends StatefulWidget {
   const MedicinesScreen({super.key, this.demoMode = false});
@@ -21,11 +22,15 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
   final _filter = TextEditingController();
   late Stream<List<Medicine>> _medicineStream;
   late CareRepository _service;
+  CareRepository? _repository;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _service = context.watch<CareRepository>();
+    final repository = context.watch<CareRepository>();
+    if (identical(_repository, repository)) return;
+    _repository = repository;
+    _service = repository;
     _medicineStream = _service.watchMedicines();
   }
 
@@ -65,7 +70,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           final allItems = snapshot.data ?? [];
-          if (allItems.isEmpty) return const _EmptyState();
+
           final query = _filter.text.trim().toLowerCase();
           final items = allItems
               .where(
@@ -76,155 +81,180 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
                 ].any((value) => value.toLowerCase().contains(query)),
               )
               .toList();
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-                child: TextField(
-                  controller: _filter,
-                  decoration: InputDecoration(
-                    labelText: 'Search your saved medicines',
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: IconButton(
-                      tooltip: 'Clear',
-                      icon: const Icon(Icons.close),
-                      onPressed: () => setState(_filter.clear),
-                    ),
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${items.length} of ${allItems.length} saved items',
+          return Center(
+              child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 800),
+                  child: Column(
+                    children: [
+                      if (widget.demoMode)
+                        const Padding(
+                            padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                            child: DemoNotice()),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                        child: TextField(
+                          controller: _filter,
+                          decoration: InputDecoration(
+                            labelText: 'Search your saved medicines',
+                            prefixIcon: const Icon(Icons.search),
+                            suffixIcon: IconButton(
+                              tooltip: 'Clear',
+                              icon: const Icon(Icons.close),
+                              onPressed: () => setState(_filter.clear),
+                            ),
+                          ),
+                          onChanged: (_) => setState(() {}),
+                        ),
                       ),
-                    ),
-                    const Text(
-                      'Personal list',
-                      style: TextStyle(color: Color(0xFF176B63)),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: items.isEmpty
-                    ? const Center(child: Text('No matching saved medicines.'))
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 90),
-                        itemCount: items.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
-                        itemBuilder: (context, index) {
-                          final medicine = items[index];
-                          return Card(
-                            child: ListTile(
-                              leading: const CircleAvatar(
-                                backgroundColor: Color(0xFFE3F0ED),
-                                child: Icon(
-                                  Icons.medication_outlined,
-                                  color: Color(0xFF176B63),
-                                ),
-                              ),
-                              title: Text(
-                                medicine.name,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              subtitle: Text(
-                                '${medicine.dose} • ${medicine.frequency} • ${medicine.time}'
-                                '${medicine.active ? "" : "\nInactive"}',
-                              ),
-                              trailing: PopupMenuButton<String>(
-                                onSelected: (v) async {
-                                  if (v == 'delete') {
-                                    final confirmed = await showDialog<bool>(
-                                      context: context,
-                                      builder: (dialogContext) => AlertDialog(
-                                        title: const Text('Delete medicine?'),
-                                        content: Text(
-                                          'Remove ${medicine.name} from your saved medicines and cancel its reminder?',
-                                        ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () => Navigator.pop(
-                                              dialogContext,
-                                              false,
-                                            ),
-                                            child: const Text('Cancel'),
-                                          ),
-                                          FilledButton(
-                                            onPressed: () => Navigator.pop(
-                                              dialogContext,
-                                              true,
-                                            ),
-                                            child: const Text('Delete'),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                    if (confirmed != true || !context.mounted) {
-                                      return;
-                                    }
-                                    try {
-                                      await service.deleteMedicine(medicine.id);
-                                    } catch (error) {
-                                      if (context.mounted) {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              'Could not delete medicine: $error',
-                                            ),
-                                          ),
-                                        );
-                                      }
-                                      return;
-                                    }
-                                    try {
-                                      if (!widget.demoMode) {
-                                        await NotificationService.instance
-                                            .cancel(medicine.id);
-                                      }
-                                    } catch (error) {
-                                      if (context.mounted) {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              'Medicine deleted, but its reminder could not be cancelled: $error',
-                                            ),
-                                          ),
-                                        );
-                                      }
-                                    }
-                                  } else {
-                                    _showForm(context, medicine: medicine);
-                                  }
-                                },
-                                itemBuilder: (_) => const [
-                                  PopupMenuItem(
-                                    value: 'edit',
-                                    child: Text('Edit'),
-                                  ),
-                                  PopupMenuItem(
-                                    value: 'delete',
-                                    child: Text('Delete'),
-                                  ),
-                                ],
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${items.length} of ${allItems.length} saved items',
                               ),
                             ),
-                          );
-                        },
+                            const Text(
+                              'Personal list',
+                              style: TextStyle(color: Color(0xFF176B63)),
+                            ),
+                          ],
+                        ),
                       ),
-              ),
-            ],
-          );
+                      Expanded(
+                        child: allItems.isEmpty
+                            ? const _EmptyState()
+                            : items.isEmpty
+                                ? const Center(
+                                    child: Text('No matching saved medicines.'))
+                                : ListView.separated(
+                                    padding: const EdgeInsets.fromLTRB(
+                                        16, 12, 16, 90),
+                                    itemCount: items.length,
+                                    separatorBuilder: (_, __) =>
+                                        const SizedBox(height: 8),
+                                    itemBuilder: (context, index) {
+                                      final medicine = items[index];
+                                      return Card(
+                                        child: ListTile(
+                                          leading: const CircleAvatar(
+                                            backgroundColor: Color(0xFFE3F0ED),
+                                            child: Icon(
+                                              Icons.medication_outlined,
+                                              color: Color(0xFF176B63),
+                                            ),
+                                          ),
+                                          title: Text(
+                                            medicine.name,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          subtitle: Text(
+                                            '${medicine.dose} • ${medicine.frequency} • ${medicine.time}'
+                                            '${medicine.active ? "" : "\nInactive"}',
+                                          ),
+                                          trailing: PopupMenuButton<String>(
+                                            onSelected: (v) async {
+                                              if (v == 'delete') {
+                                                final confirmed =
+                                                    await showDialog<bool>(
+                                                  context: context,
+                                                  builder: (dialogContext) =>
+                                                      AlertDialog(
+                                                    title: const Text(
+                                                        'Delete medicine?'),
+                                                    content: Text(
+                                                      widget.demoMode
+                                                          ? 'Remove ${medicine.name} from this fictional session?'
+                                                          : 'Remove ${medicine.name} from your saved medicines and cancel its reminder?',
+                                                    ),
+                                                    actions: [
+                                                      TextButton(
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                          dialogContext,
+                                                          false,
+                                                        ),
+                                                        child: const Text(
+                                                            'Cancel'),
+                                                      ),
+                                                      FilledButton(
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                          dialogContext,
+                                                          true,
+                                                        ),
+                                                        child: const Text(
+                                                            'Delete'),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                                if (confirmed != true ||
+                                                    !context.mounted) {
+                                                  return;
+                                                }
+                                                try {
+                                                  await service.deleteMedicine(
+                                                      medicine.id);
+                                                } catch (error) {
+                                                  if (context.mounted) {
+                                                    ScaffoldMessenger.of(
+                                                      context,
+                                                    ).showSnackBar(
+                                                      SnackBar(
+                                                        content: Text(
+                                                          'Could not delete medicine: $error',
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }
+                                                  return;
+                                                }
+                                                try {
+                                                  if (!widget.demoMode) {
+                                                    await NotificationService
+                                                        .instance
+                                                        .cancel(medicine.id);
+                                                  }
+                                                } catch (error) {
+                                                  if (context.mounted) {
+                                                    ScaffoldMessenger.of(
+                                                      context,
+                                                    ).showSnackBar(
+                                                      SnackBar(
+                                                        content: Text(
+                                                          'Medicine deleted, but its reminder could not be cancelled: $error',
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }
+                                                }
+                                              } else {
+                                                _showForm(context,
+                                                    medicine: medicine);
+                                              }
+                                            },
+                                            itemBuilder: (_) => const [
+                                              PopupMenuItem(
+                                                value: 'edit',
+                                                child: Text('Edit'),
+                                              ),
+                                              PopupMenuItem(
+                                                value: 'delete',
+                                                child: Text('Delete'),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                      ),
+                    ],
+                  )));
         },
       ),
     );
@@ -270,20 +300,28 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 16),
+                  if (widget.demoMode) ...[
+                    const DemoNotice(),
+                    const SizedBox(height: 12)
+                  ],
                   TextFormField(
                     controller: name,
-                    decoration: const InputDecoration(
-                      labelText: 'Medicine name',
-                    ),
+                    maxLength: 100,
+                    decoration: InputDecoration(
+                        labelText: widget.demoMode
+                            ? 'Fictional item name'
+                            : 'Medicine name'),
                     validator: (v) =>
                         v == null || v.trim().isEmpty ? 'Required' : null,
                   ),
                   const SizedBox(height: 10),
                   TextFormField(
                     controller: dose,
-                    decoration: const InputDecoration(
-                      labelText: 'Dose (e.g. 1 tablet)',
-                    ),
+                    decoration: InputDecoration(
+                        labelText: widget.demoMode
+                            ? 'Fictional label (sample only)'
+                            : 'Saved dose label'),
+                    maxLength: 100,
                     validator: (v) =>
                         v == null || v.trim().isEmpty ? 'Required' : null,
                   ),
@@ -300,19 +338,26 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
                   const SizedBox(height: 10),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Reminder time'),
+                    title: Text(widget.demoMode
+                        ? 'Example schedule time (no reminder)'
+                        : 'Reminder time'),
                     subtitle: Text(time.format(context)),
                     trailing: const Icon(Icons.access_time),
-                    onTap: () async {
-                      final picked = await showTimePicker(
-                        context: context,
-                        initialTime: time,
-                      );
-                      if (picked != null) setSheetState(() => time = picked);
-                    },
+                    onTap: saving
+                        ? null
+                        : () async {
+                            final picked = await showTimePicker(
+                              context: context,
+                              initialTime: time,
+                            );
+                            if (picked != null && context.mounted && !saving) {
+                              setSheetState(() => time = picked);
+                            }
+                          },
                   ),
                   TextFormField(
                     controller: notes,
+                    maxLength: 300,
                     decoration: const InputDecoration(
                       labelText: 'Notes (optional)',
                     ),
@@ -457,7 +502,7 @@ class _EmptyState extends StatelessWidget {
                 'No medicines yet',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
-              Text('Tap Add medicine to create your first reminder.'),
+              Text('Tap Add medicine to create your first saved entry.'),
             ],
           ),
         ),

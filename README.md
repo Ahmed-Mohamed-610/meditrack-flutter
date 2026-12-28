@@ -15,12 +15,12 @@ flutter pub get
 flutter run -d chrome --dart-define=MEDI_DEMO=true
 ```
 
-For Android, list device IDs using `flutter devices` and substitute your device ID for `chrome`. No Firebase account, remote storage, API key, or real medication reminder is needed in demo mode. All demo records are fictional, session-only, and disappear on restart/reload. Type `demo` in **Drug label finder** for the fictional example. Use **My medicines** to search personal saved entries independently of the external label finder.
+For Android, list device IDs using `flutter devices` and substitute your device ID for `chrome`. No Firebase account, remote storage, API key, or real medication reminder is needed in demo mode. All demo records are fictional, session-only, and disappear on restart/reload. Use the dashboard reset icon to restore the fictional starting state after confirming. Do not enter personal or medical information into demo forms. Type `demo` in **Drug label finder** for the fictional example. Use **My medicines** to search personal saved entries independently of the external label finder.
 
 To build a static JavaScript demo:
 
 ```sh
-flutter build web --release --dart-define=MEDI_DEMO=true --no-wasm-dry-run
+flutter build web --release --dart-define=MEDI_DEMO=true --no-wasm-dry-run --no-web-resources-cdn
 ```
 
 Serve the generated `build/web` over HTTP. For subdirectory hosting, use the matching `--base-href /your-subdirectory/` option.
@@ -29,6 +29,8 @@ Serve the generated `build/web` over HTTP. For subdirectory hosting, use the mat
 
 - Responsive dashboard with counts, active medicines and upcoming visits.
 - Fictional offline medicine and appointment CRUD, filtering, and clearly separated label lookup.
+- Appointment search by clinic/provider and specialty, upcoming/past filters, calendar-day sorting and validated time selection. Past appointment edits retain their original date.
+- Explicit fictional-only notices, confirmed reset, responsive lists and bounded input lengths. Demo edits never issue notifications, upload files or contact external services.
 - Firebase mode: authentication, user-scoped Firestore repositories, private Storage records, public US FDA drug-label lookup.
 - Reusable per-listener stream subscriptions; safe scrolling and responsive re-layout.
 - Provider-managed state; typed models and separate repository/service layers.
@@ -47,9 +49,15 @@ flutter analyze --no-fatal-infos
 flutter test --reporter expanded
 ```
 
-Latest portfolio revision: 20 Flutter tests passed; analyzer exit 0, no errors or warnings (informational legacy Material import deprecations only); JavaScript web release built successfully. Tests cover repository CRUD, concurrent and repeated stream subscriptions, responsive mobile scrolling and resizing, widget flows, and simulated drug-label API outcomes. See [VERIFICATION.md](VERIFICATION.md) for scope and results.
+Latest portfolio revision: 27 Flutter tests passed; analyzer exit 0, no errors or warnings (informational legacy Material import deprecations only); JavaScript web release built successfully. Tests cover repository CRUD, concurrent and repeated stream subscriptions, responsive mobile scrolling and resizing, appointment time/date ordering and past-history edits, confirmed fictional reset and simulated drug-label API outcomes. The compiled browser release was independently exercised on 1200 × 1000 desktop and 390 × 844 mobile viewports without failed HTTP requests, external requests or uncaught errors. See [VERIFICATION.md](VERIFICATION.md) for scope and results.
 
 Live Firebase Authentication/Firestore/Storage and physical-device notification delivery were not exercised in the isolated verification. The example rules are not a substitute for a security, privacy, accessibility, or clinical deployment review. Actual medical document storage is disabled in demo mode. No medical advice is provided.
+
+## Actual browser screenshots
+
+![Appointment planner with fictional session data](portfolio/MediTrack_Appointments_Updated.png)
+
+![Responsive mobile fictional demo](portfolio/MediTrack_Mobile_Updated.png)
 
 ## Project history
 

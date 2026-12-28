@@ -7,6 +7,7 @@ import '../models/medicine.dart';
 import '../models/appointment.dart';
 import '../services/auth_service.dart';
 import '../services/care_repository.dart';
+import '../services/demo_care_repository.dart';
 import 'medicines_screen.dart';
 import 'medicine_search_screen.dart';
 import 'appointments_screen.dart';
@@ -38,6 +39,32 @@ class _HomeScreenState extends State<HomeScreen> {
   void _go(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
+  Future<void> _resetDemo() async {
+    final repository = _repository;
+    if (repository is! DemoCareRepository) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset fictional demo?'),
+        content: const Text(
+            'This clears edits made in this demo session and restores the original fictional examples. Nothing is saved or uploaded.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Reset demo')),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted && identical(repository, _repository)) {
+      repository.resetFictionalSession();
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Fictional demo restored.')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -56,6 +83,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          if (widget.demoMode)
+            IconButton(
+                tooltip: 'Reset fictional demo',
+                onPressed: _resetDemo,
+                icon: const Icon(Icons.restart_alt_rounded)),
           if (!widget.demoMode)
             IconButton(
               tooltip: 'Sign out',
@@ -256,7 +288,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           icon: Icons.event_available_rounded,
                           title: 'Appointments',
                           detail: 'Manage visits',
-                          onTap: () => _go(const AppointmentsScreen()),
+                          onTap: () => _go(
+                              AppointmentsScreen(demoMode: widget.demoMode)),
                         ),
                         _ActionCard(
                           width: (width - (columns - 1) * 12) / columns,
@@ -326,7 +359,7 @@ class _DemoBanner extends StatelessWidget {
             SizedBox(width: 9),
             Expanded(
               child: Text(
-                'DEMO MODE · Fictional session data. No Firebase or real reminders.',
+                'DEMO MODE · Fictional session data only. No Firebase or real reminders.',
               ),
             ),
           ],
