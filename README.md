@@ -1,5 +1,7 @@
 # MediTrack | Flutter health organizer
 
+[![Automated verification](https://github.com/Ahmed-Mohamed-610/meditrack-flutter/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/Ahmed-Mohamed-610/meditrack-flutter/actions/workflows/quality.yml) · [Open live demo](https://ahmed-mohamed-610.github.io/portfolio/demos/meditrack/)
+
 MediTrack is an academic Flutter project for organizing medicine schedules, appointments, and medical records. The portfolio edition offers a self-contained fictional demo and a separate configurable Firebase mode. It is not a medical device, clinical recommendation system, or production healthcare application.
 
 ![Actual Flutter dashboard with fictional demo data](portfolio/MediTrack_Dashboard.png)
