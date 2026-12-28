@@ -8,7 +8,12 @@ import 'care_repository.dart';
 /// personal information, network activity or notification scheduling.
 class DemoCareRepository implements CareRepository {
   DemoCareRepository({DateTime? today}) {
-    final date = today ?? DateTime.now();
+    _seed(today ?? DateTime.now());
+  }
+
+  void _seed(DateTime date) {
+    _medicines.clear();
+    _appointments.clear();
     _medicines.addAll(const [
       Medicine(
         id: 'sample-1',
@@ -35,6 +40,13 @@ class DemoCareRepository implements CareRepository {
         notes: 'Fictional appointment',
       ),
     );
+  }
+
+  /// Reset only in-memory fictional examples. No external effects.
+  void resetFictionalSession({DateTime? today}) {
+    _seed(today ?? DateTime.now());
+    _medicineChanges.add(List<Medicine>.unmodifiable(_medicines));
+    _appointmentChanges.add(_sortedAppointments);
   }
 
   final _medicines = <Medicine>[];

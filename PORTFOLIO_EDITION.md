@@ -11,7 +11,7 @@ flutter pub get
 flutter run -d chrome --dart-define=MEDI_DEMO=true
 ```
 
-For Android, choose a connected emulator or physical test device with `flutter devices`, then use its ID instead of `chrome`. The demo is an explicit session-only mode with fictional medicines, appointments and drug-label examples. It does not initialize Firebase, request real notifications, upload medical files, use live OpenFDA or persist demo edits across reloads.
+For Android, choose a connected emulator or physical test device with `flutter devices`, then use its ID instead of `chrome`. The demo is an explicit session-only mode with fictional medicines, appointments and drug-label examples. The dashboard reset control restores the original fictional examples after confirmation. Upcoming/past filters, search and validated time controls help organize appointments. Past dates remain intact when editing an example. Fictional-only notices appear on entry forms. It does not initialize Firebase, request real notifications, upload medical files, use live OpenFDA or persist demo edits across reloads.
 
 The main dashboard, saved medicine CRUD and search, appointments, and offline label search are the actual Flutter screens, not a generated mockup. In the label finder type `demo` to retrieve a clearly fictional example.
 
