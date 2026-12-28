@@ -4,6 +4,8 @@ MediTrack is an academic Flutter project for organizing medicine schedules, appo
 
 ![Actual Flutter dashboard with fictional demo data](portfolio/MediTrack_Dashboard.png)
 
+[Open the public fictional web demo](https://ahmed-khater-datafolio.workspace-934913.chatgpt.site/demos/meditrack/) (no account or real health data).
+
 ## Run the safe demo
 
 Requirements: Flutter stable (verified with Flutter 3.50.4 / Dart 3.14.4) and Chrome. For Android, install the Android SDK and Java 17 and connect a device or emulator.
