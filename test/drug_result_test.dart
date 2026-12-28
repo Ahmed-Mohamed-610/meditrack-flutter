@@ -2,6 +2,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:meditrack/models/drug_result.dart';
 
 void main() {
+  test('keeps all nonempty label paragraphs in source order', () {
+    final result = DrugResult.fromJson({
+      'openfda': {
+        'generic_name': ['Sample A', 'Sample B'],
+      },
+      'indications_and_usage': ['One', 'Two'],
+      'warnings': [null, ' First ', '', 42, 'Second'],
+    });
+
+    expect(result.genericName, 'Sample A, Sample B');
+    expect(result.purpose, 'One\n\nTwo');
+    expect(result.warnings, 'First\n\nSecond');
+  });
+
   test('DrugResult parses OpenFDA nested metadata and label fields', () {
     final result = DrugResult.fromJson({
       'openfda': {
